@@ -63,6 +63,12 @@ const w=document.getElementById('who'),o=document.getElementById('out'),im=docum
 const show=()=>{const d=D[w.value];o.hidden=!d;document.getElementById('msg').textContent='';if(d){im.src=d[document.querySelector('#mode input:checked').value];im.alt=d.alt}};
 w.addEventListener('change',show);document.getElementById('mode').addEventListener('change',show);show();
 const s=document.getElementById('sig'),m=document.getElementById('msg');
+// كروم يحوّل width:100% إلى 420px وقت النسخ، فنكتب الكود الأصلي بأنفسنا. سفاري يبقى على نسخه العادي.
+const safari=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+document.addEventListener('copy',e=>{
+  if(safari||!e.clipboardData||!s.contains(getSelection().anchorNode))return;
+  e.clipboardData.setData('text/html',s.innerHTML);e.clipboardData.setData('text/plain',s.querySelector('img').alt);e.preventDefault();
+});
 document.getElementById('copy').addEventListener('click',()=>{
   const r=document.createRange(),g=getSelection();r.selectNodeContents(s);g.removeAllRanges();g.addRange(r);
   let ok=false;try{ok=document.execCommand('copy')}catch(e){}
